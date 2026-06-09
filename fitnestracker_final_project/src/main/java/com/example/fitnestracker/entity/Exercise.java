@@ -35,5 +35,11 @@ public class Exercise {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by_user_id")
+
+    @ElementCollection
+    @CollectionTable(name = "exercise_embeddings", joinColumns = @JoinColumn(name = "exercise_id"))
+    @Column(name = "value")
+    private java.util.List<Double> embedding;
+
     private User createdBy;
 }

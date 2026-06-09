@@ -8,6 +8,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import java.util.Map;
 
 @Controller
 public class DashboardController {
@@ -22,14 +24,20 @@ public class DashboardController {
 
     @GetMapping("/dashboard")
     public String dashboard(Authentication authentication, Model model) {
-        model.addAttribute("username", authentication != null ? authentication.getName() : "Unbekannt");
+        String username = authentication != null ? authentication.getName() : null;
+
+        model.addAttribute("username", username != null ? username : "Unbekannt");
         model.addAttribute("todayExercises", 0);
         model.addAttribute("todaySets", 0);
         model.addAttribute("workoutsThisWeek", 0);
         model.addAttribute("dashboardError", null);
 
         try {
-            User user = userService.findByUsername(authentication.getName());
+            if (username == null) {
+                throw new IllegalArgumentException("Keine Authentifizierung gefunden.");
+            }
+
+            User user = userService.findByUsername(username);
             Workout todayWorkout = workoutService.getOrCreateTodayWorkout(user);
             WorkoutService.DashboardStats stats = workoutService.buildDashboardStats(user);
 
@@ -43,4 +51,17 @@ public class DashboardController {
 
         return "dashboard";
     }
+
+    @GetMapping("/api/chart/volume")
+    @ResponseBody
+    public Map<String, Object> getVolumeChart(Authentication auth) {
+        User user = userService.findByUsername(auth.getName());
+
+        Map<String, Double> data = workoutService.getVolumePerDay(user);
+
+        return Map.of(
+                "labels", data.keySet(),
+                "data", data.values());
+    }
+
 }

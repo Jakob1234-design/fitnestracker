@@ -27,7 +27,18 @@ public class WorkoutSet {
     @Column(nullable = false)
     private double weight;
 
+    @Column(name = "rpe")
+    private Integer rpe;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "workout_exercise_id", nullable = false)
     private WorkoutExercise workoutExercise;
+
+    public Integer getRpe() {
+        return rpe;
+    }
+
+    public void setRpe(Integer rpe) {
+        this.rpe = rpe;
+    }
 }
