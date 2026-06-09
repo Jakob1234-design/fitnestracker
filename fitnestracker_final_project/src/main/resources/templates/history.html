@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historie | fitnestracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-zinc-950 text-white">
+<div class="mx-auto max-w-6xl p-6 lg:p-10">
+    <header class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <p class="text-sm uppercase tracking-[0.35em] text-white/40">Timeline</p>
+            <h1 class="mt-2 text-4xl font-black">Historie & Kalender</h1>
+            <p class="mt-2 text-white/60">Workouts öffnen, vergangene Tage nachtragen und Rest Days markieren.</p>
+        </div>
+        <div class="flex gap-3">
+            <a th:href="@{/dashboard}" class="rounded-2xl border border-white/10 bg-white/5 px-5 py-3 font-semibold hover:bg-white/10">Dashboard</a>
+            <a th:href="@{/workout/today}" class="rounded-2xl bg-lime-400 px-5 py-3 font-bold text-black">Zum heutigen Workout</a>
+        </div>
+    </header>
+
+    <div th:if="${successMessage}" class="mb-4 rounded-2xl border border-green-400/30 bg-green-500/10 px-4 py-3 text-green-200" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="mb-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-red-200" th:text="${errorMessage}"></div>
+
+    <section class="grid gap-6 lg:grid-cols-2">
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h2 class="text-2xl font-black">Workout nachtragen / öffnen</h2>
+            <p class="mt-2 text-white/60">Wähle ein Datum. Falls noch kein Workout existiert, wird automatisch eines erstellt.</p>
+            <form th:action="@{/workout/open}" method="get" class="mt-5 flex flex-col gap-3 md:flex-row">
+                <input name="date" type="date" th:value="${today}" required class="flex-1 rounded-2xl border border-white/10 bg-black px-4 py-3 outline-none focus:border-blue-500">
+                <button class="rounded-2xl bg-blue-500 px-5 py-3 font-bold">Workout öffnen</button>
+            </form>
+        </div>
+
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <h2 class="text-2xl font-black">Rest Day speichern</h2>
+            <p class="mt-2 text-white/60">Ideal für Regenerationstage wie in Levels / modernen Fitness-Apps.</p>
+            <form th:action="@{/rest-days}" method="post" class="mt-5 space-y-3">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input name="date" type="date" th:value="${today}" required class="w-full rounded-2xl border border-white/10 bg-black px-4 py-3 outline-none focus:border-lime-400">
+                <textarea name="note" rows="3" placeholder="Optionale Notiz (z. B. Spaziergang, Mobility, Schlaf nachholen)" class="w-full rounded-2xl border border-white/10 bg-black px-4 py-3 outline-none focus:border-lime-400"></textarea>
+                <button class="rounded-2xl bg-lime-400 px-5 py-3 font-bold text-black">Rest Day speichern</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <div class="mb-5 flex items-center justify-between">
+                <div>
+                    <p class="text-sm uppercase tracking-[0.35em] text-white/40">Workouts</p>
+                    <h2 class="mt-2 text-2xl font-black">Vergangene & aktuelle Workouts</h2>
+                </div>
+                <div class="rounded-2xl bg-black/30 px-4 py-2 text-sm text-white/60"><span th:text="${#lists.size(workouts)}">0</span> Einträge</div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(workouts)}" class="rounded-3xl border border-dashed border-white/10 p-12 text-center text-white/60">
+                Noch keine Workouts vorhanden.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(workouts)}" class="space-y-4">
+                <div th:each="workout : ${workouts}" class="rounded-2xl border border-white/10 bg-black/30 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xl font-bold" th:text="${workout.date}">2026-01-01</div>
+                            <div class="text-sm text-white/50"><span th:text="${workout.workoutExercises.size()}">0</span> Übungen</div>
+                        </div>
+                        <a th:href="@{'/workout/' + ${workout.id}}" class="rounded-2xl bg-blue-500 px-4 py-2 text-sm font-semibold">Öffnen / Bearbeiten</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+            <div class="mb-5 flex items-center justify-between">
+                <div>
+                    <p class="text-sm uppercase tracking-[0.35em] text-white/40">Recovery</p>
+                    <h2 class="mt-2 text-2xl font-black">Rest Days</h2>
+                </div>
+                <div class="rounded-2xl bg-black/30 px-4 py-2 text-sm text-white/60"><span th:text="${#lists.size(restDays)}">0</span> Einträge</div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(restDays)}" class="rounded-2xl border border-dashed border-white/10 p-8 text-center text-white/60">
+                Noch keine Rest Days gespeichert.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(restDays)}" class="space-y-3">
+                <div th:each="restDay : ${restDays}" class="rounded-2xl border border-lime-400/20 bg-lime-400/5 p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="font-semibold text-lime-200" th:text="${restDay.date}">2026-01-01</div>
+                            <div class="mt-1 text-sm text-white/60" th:text="${restDay.note != null ? restDay.note : 'Kein Kommentar'}">Notiz</div>
+                        </div>
+                        <form th:action="@{'/rest-days/' + ${restDay.id} + '/delete'}" method="post" onsubmit="return confirm('Rest Day wirklich löschen?');">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button class="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-200">Löschen</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

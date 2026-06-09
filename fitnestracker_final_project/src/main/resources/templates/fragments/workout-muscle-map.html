@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="workoutMuscleMap(activationMap)"
+     th:with="
+        chest=${activationMap['chestUpper'] + activationMap['chestMain'] + activationMap['chestLower']},
+        upperFront=${activationMap['frontDelts'] + activationMap['lateralDelts'] + activationMap['biceps'] + activationMap['triceps']},
+        upperBack=${activationMap['rearDelts'] + activationMap['traps'] + activationMap['upperBack'] + activationMap['rhomboids'] + activationMap['lats'] + activationMap['neck']},
+        core=${activationMap['abs'] + activationMap['obliques'] + activationMap['serratus'] + activationMap['lowerBack']},
+        forearms=${activationMap['forearms']},
+        legsFront=${activationMap['quads'] + activationMap['adductors'] + activationMap['tibialisAnterior']},
+        glutesHamsBack=${activationMap['glutes'] + activationMap['gluteMedius'] + activationMap['hamstrings']},
+        calves=${activationMap['calves']},
+        chestColor=${chest <= 0 ? '#7A7D86' : (chest <= 3 ? '#6FD36A' : (chest <= 7 ? '#F0A24F' : '#EC544E'))},
+        upperFrontColor=${upperFront <= 0 ? '#7A7D86' : (upperFront <= 3 ? '#6FD36A' : (upperFront <= 7 ? '#F0A24F' : '#EC544E'))},
+        upperBackColor=${upperBack <= 0 ? '#7A7D86' : (upperBack <= 3 ? '#6FD36A' : (upperBack <= 7 ? '#F0A24F' : '#EC544E'))},
+        coreColor=${core <= 0 ? '#7A7D86' : (core <= 3 ? '#6FD36A' : (core <= 7 ? '#F0A24F' : '#EC544E'))},
+        forearmsColor=${forearms <= 0 ? '#7A7D86' : (forearms <= 3 ? '#6FD36A' : (forearms <= 7 ? '#F0A24F' : '#EC544E'))},
+        legsFrontColor=${legsFront <= 0 ? '#7A7D86' : (legsFront <= 3 ? '#6FD36A' : (legsFront <= 7 ? '#F0A24F' : '#EC544E'))},
+        glutesHamsBackColor=${glutesHamsBack <= 0 ? '#7A7D86' : (glutesHamsBack <= 3 ? '#6FD36A' : (glutesHamsBack <= 7 ? '#F0A24F' : '#EC544E'))},
+        calvesColor=${calves <= 0 ? '#7A7D86' : (calves <= 3 ? '#6FD36A' : (calves <= 7 ? '#F0A24F' : '#EC544E'))}
+     "
+     class="rounded-[2rem] border border-white/10 bg-black/70 p-4 shadow-[0_0_50px_rgba(0,0,0,0.4)]">
+
+    <div class="mb-4 flex items-center justify-between gap-4 flex-wrap">
+        <div>
+            <div class="text-xs uppercase tracking-[0.35em] text-white/35">Workout Focus</div>
+            <h2 class="mt-2 text-2xl font-black">Muskelübersicht für dieses Workout</h2>
+        </div>
+        <div class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/60">grau → grün → orange → rot</div>
+    </div>
+
+    <style>
+        .avatar-wrap { position: relative; max-width: 1100px; margin: 0 auto; }
+        .avatar-base { display:block; width:100%; height:auto; }
+        .overlay { position:absolute; inset:0; }
+        .tint {
+            width:100%; height:100%;
+            -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+            -webkit-mask-size:100% 100%; mask-size:100% 100%;
+            -webkit-mask-position:center; mask-position:center;
+        }
+        .m-chest-front { -webkit-mask-image:url('/images/masks/chest_front.png'); mask-image:url('/images/masks/chest_front.png'); }
+        .m-rear-delts-back { -webkit-mask-image:url('/images/masks/rear_delts_back.png'); mask-image:url('/images/masks/rear_delts_back.png'); }
+        .m-upper-front { -webkit-mask-image:url('/images/masks/upper_front.png'); mask-image:url('/images/masks/upper_front.png'); }
+        .m-upper-back { -webkit-mask-image:url('/images/masks/upper_back.png'); mask-image:url('/images/masks/upper_back.png'); }
+        .m-core-front { -webkit-mask-image:url('/images/masks/core_front.png'); mask-image:url('/images/masks/core_front.png'); }
+        .m-forearms-all { -webkit-mask-image:url('/images/masks/forearms_all.png'); mask-image:url('/images/masks/forearms_all.png'); }
+        .m-legs-front { -webkit-mask-image:url('/images/masks/legs_front.png'); mask-image:url('/images/masks/legs_front.png'); }
+        .m-glutes-hams-back { -webkit-mask-image:url('/images/masks/glutes_hams_back.png'); mask-image:url('/images/masks/glutes_hams_back.png'); }
+        .m-calves-back { -webkit-mask-image:url('/images/masks/calves_back.png'); mask-image:url('/images/masks/calves_back.png'); }
+    </style>
+
+    <div class="overflow-hidden rounded-[1.5rem] border border-white/10 bg-black p-3">
+        <div class="avatar-wrap">
+            <img th:src="@{/images/workout-avatar-base.png}" src="/images/workout-avatar-base.png" alt="Workout Avatar" class="avatar-base"/>
+
+            <div th:if="${chest > 0}" class="overlay tint m-chest-front" th:style="'background-color:' + ${chestColor}"></div>
+            <div th:if="${upperBack > 0}" class="overlay tint m-rear-delts-back" th:style="'background-color:' + ${upperBackColor}"></div>
+            <div th:if="${upperFront > 0}" class="overlay tint m-upper-front" th:style="'background-color:' + ${upperFrontColor}"></div>
+            <div th:if="${upperBack > 0}" class="overlay tint m-upper-back" th:style="'background-color:' + ${upperBackColor}"></div>
+            <div th:if="${core > 0}" class="overlay tint m-core-front" th:style="'background-color:' + ${coreColor}"></div>
+            <div th:if="${forearms > 0}" class="overlay tint m-forearms-all" th:style="'background-color:' + ${forearmsColor}"></div>
+            <div th:if="${legsFront > 0}" class="overlay tint m-legs-front" th:style="'background-color:' + ${legsFrontColor}"></div>
+            <div th:if="${glutesHamsBack > 0}" class="overlay tint m-glutes-hams-back" th:style="'background-color:' + ${glutesHamsBackColor}"></div>
+            <div th:if="${calves > 0}" class="overlay tint m-calves-back" th:style="'background-color:' + ${calvesColor}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fehler | fitnestracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-black text-white flex items-center justify-center p-6">
+    <div class="max-w-lg rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
+        <h1 class="text-3xl font-black">Etwas ist schiefgelaufen</h1>
+        <p class="mt-3 text-white/60">Bitte gehe zurück zum Dashboard und versuche es erneut.</p>
+        <a th:href="@{/dashboard}" class="mt-6 inline-block rounded-2xl bg-lime-400 px-5 py-3 font-bold text-black">Zum Dashboard</a>
+    </div>
+</body>
+</html>
