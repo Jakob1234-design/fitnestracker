@@ -9,11 +9,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
 @Transactional
 public class WorkoutService {
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private final WorkoutRepository workoutRepository;
     private final WorkoutExerciseRepository workoutExerciseRepository;
@@ -133,11 +136,13 @@ public class WorkoutService {
 
     public Map<String, Double> getVolumePerDay(User user) {
         List<Workout> workouts = getUserWorkouts(user);
-
-        Map<String, Double> volumeMap = new LinkedHashMap<>();
+        Map<LocalDate, Double> volumeByDate = new TreeMap<>();
 
         for (Workout workout : workouts) {
-            String date = workout.getDate().toString();
+            LocalDate date = workout.getDate();
+            if (date == null) {
+                continue;
+            }
 
             double volume = 0;
             for (WorkoutExercise we : workout.getWorkoutExercises()) {
@@ -146,10 +151,43 @@ public class WorkoutService {
                 }
             }
 
-            volumeMap.put(date, volumeMap.getOrDefault(date, 0.0) + volume);
+            volumeByDate.merge(date, volume, Double::sum);
         }
 
-        return volumeMap;
+        Map<String, Double> formatted = new LinkedHashMap<>();
+        for (Map.Entry<LocalDate, Double> entry : volumeByDate.entrySet()) {
+            formatted.put(entry.getKey().format(DATE_FORMATTER), entry.getValue());
+        }
+        return formatted;
+    }
+
+    public Map<String, Double> getMaxWeightPerDay(User user, Long exerciseId) {
+        List<Workout> workouts = getUserWorkouts(user);
+        Map<LocalDate, Double> maxByDate = new TreeMap<>();
+
+        for (Workout workout : workouts) {
+            LocalDate date = workout.getDate();
+            if (date == null) {
+                continue;
+            }
+
+            double maxWeight = workout.getWorkoutExercises().stream()
+                    .filter(we -> we.getExercise() != null && we.getExercise().getId().equals(exerciseId))
+                    .flatMap(we -> we.getSets().stream())
+                    .mapToDouble(WorkoutSet::getWeight)
+                    .max()
+                    .orElse(0);
+
+            if (maxWeight > 0) {
+                maxByDate.merge(date, maxWeight, Double::max);
+            }
+        }
+
+        Map<String, Double> formatted = new LinkedHashMap<>();
+        for (Map.Entry<LocalDate, Double> entry : maxByDate.entrySet()) {
+            formatted.put(entry.getKey().format(DATE_FORMATTER), entry.getValue());
+        }
+        return formatted;
     }
 
     // =========================

@@ -9,19 +9,59 @@
 </head>
 
 <body class="min-h-screen bg-zinc-950 text-white">
-    <div class="mx-auto max-w-5xl p-8">
+    <div class="mx-auto max-w-6xl p-8">
 
-        <h1 class="text-4xl font-black mb-4">
-            Willkommen, <span th:text="${username}">User</span>
-        </h1>
+        <header class="mb-8">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 class="text-4xl font-black mb-2">Willkommen, <span th:text="${username}">User</span></h1>
+                    <p class="text-white/70">Hier siehst du deine aktuellen Fortschritte und Trainingsdaten.</p>
+                </div>
+                <button id="profileButton" type="button"
+                    class="group inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium hover:bg-white/10 focus:outline-none">
+                    <span th:if="${profilePictureUrl != null}" class="inline-flex h-11 w-11 overflow-hidden rounded-full bg-slate-600">
+                        <img th:src="${profilePictureUrl}" alt="Profilbild" class="h-full w-full object-cover" />
+                    </span>
+                    <span th:unless="${profilePictureUrl != null}"
+                        class="flex h-11 w-11 items-center justify-center rounded-full bg-slate-600 text-sm font-semibold uppercase text-white">
+                        <span th:text="${#strings.substring(profileUsername,0,1).toUpperCase()}">U</span>
+                    </span>
+                    <span class="text-left">
+                        <span class="block text-sm text-white/70">Profil</span>
+                        <span class="block font-semibold" th:text="${profileUsername}">User</span>
+                    </span>
+                </button>
+            </div>
+            <div class="mb-6 flex flex-wrap items-center gap-3">
+                <a th:href="@{/workout/today}"
+                    class="inline-flex min-w-[140px] items-center justify-center rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-black hover:bg-blue-400">
+                    Workout
+                </a>
+                <a th:href="@{/history}"
+                    class="inline-flex min-w-[140px] items-center justify-center rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold hover:bg-white/10">
+                    Historie
+                </a>
+                <form th:action="@{/logout}" method="post" class="inline-block">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit"
+                        class="inline-flex min-w-[140px] items-center justify-center rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold hover:bg-white/10">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </header>
 
-        <p class="text-white/60 mb-8">
-            Wenn du diese Seite siehst, funktioniert das Dashboard grundsätzlich.
-        </p>
+        <div th:if="${profileSuccess != null}" class="mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-200">
+            <div th:text="${profileSuccess}">Profil erfolgreich aktualisiert.</div>
+        </div>
+
+        <div th:if="${profileError != null}" class="mb-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-200">
+            <div th:text="${profileError}">Fehler beim Speichern des Profils.</div>
+        </div>
 
         <div th:if="${dashboardError != null}"
             class="mb-8 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-200">
-            <div class="font-bold mb-1">Dashboard wurde im Fallback-Modus geladen.</div>
+            <div class="font-bold mb-1">Dashboard konnte nicht vollständig geladen werden.</div>
             <div class="text-sm" th:text="${dashboardError}">Fehlerdetails</div>
         </div>
 
@@ -42,50 +82,253 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap gap-4">
-            <a th:href="@{/workout/today}" class="rounded-xl bg-blue-500 px-5 py-3 font-semibold">
-                Workout
-            </a>
-
-            <a th:href="@{/history}" class="rounded-xl border border-white/10 px-5 py-3 font-semibold">
-                Historie
-            </a>
-
-            <a th:href="@{/debug/auth}"
-                class="rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-5 py-3 font-semibold text-yellow-200">
-                Debug Auth
-            </a>
-
-            <form th:action="@{/logout}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                <button class="rounded-xl border border-white/10 px-5 py-3 font-semibold">
-                    Logout
-                </button>
-            </form>
+        <div class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr] mb-8">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+                <h2 class="text-2xl font-semibold">Workout nachtragen</h2>
+                <p class="mt-2 text-white/60">Öffne ein Workout für ein bestimmtes Datum oder trage einen zurückliegenden Trainingstag nach.</p>
+                <form th:action="@{/workout/open}" method="get" class="mt-5 flex flex-col gap-3 sm:flex-row">
+                    <input name="date" type="date" th:value="${today}" required
+                        class="flex-1 rounded-2xl border border-white/10 bg-black px-4 py-3 outline-none focus:border-blue-500">
+                    <button type="submit" class="rounded-2xl bg-blue-500 px-5 py-3 font-semibold">Workout öffnen</button>
+                </form>
+            </div>
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+                <h2 class="text-2xl font-semibold">Rest Day tracken</h2>
+                <form th:action="@{/rest-days}" method="post" class="mt-5 space-y-3">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input name="date" type="date" th:value="${today}" required
+                        class="w-full rounded-2xl border border-white/10 bg-black px-4 py-3 outline-none focus:border-lime-400">
+                    <textarea name="note" rows="3" placeholder="Notiz (z. B. Mobilität, Spaziergang)"
+                        class="w-full rounded-2xl border border-white/10 bg-black px-4 py-3 outline-none focus:border-lime-400"></textarea>
+                    <button type="submit" class="rounded-2xl bg-lime-400 px-5 py-3 font-semibold text-black">Rest Day speichern</button>
+                </form>
+            </div>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        <canvas id="volumeChart"></canvas>
+        <div class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr] mb-8">
+            <section class="rounded-3xl border border-white/10 bg-white/5 p-6">
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-semibold">Trainingsvolumen</h2>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <canvas id="volumeChart" class="h-80 w-full"></canvas>
+                </div>
+            </section>
 
-        <script>
-            fetch("/api/chart/volume")
-                .then(res => res.json())
-                .then(data => {
-                    new Chart(document.getElementById("volumeChart"), {
-                        type: "line",
-                        data: {
-                            labels: Array.from(data.labels),
-                            datasets: [{
-                                label: "Trainingsvolumen",
-                                data: Array.from(data.data),
-                                borderWidth: 2
-                            }]
-                        }
-                    });
-                });
-        </script>
+            <section class="rounded-3xl border border-white/10 bg-white/5 p-6">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="min-w-0">
+                        <h2 class="text-2xl font-semibold">Max-Gewicht je Übung</h2>
+                        <p class="mt-2 max-w-2xl text-sm text-white/60">Wähle eine Übung aus der Liste, um den Verlauf des Max-Gewichte anzuzeigen.</p>
+                    </div>
+                    <div class="w-full sm:w-72">
+                        <label for="exerciseSelector" class="mb-2 block text-sm text-white/60">Übung wählen</label>
+                        <select id="exerciseSelector"
+                            class="block w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-blue-500"
+                            aria-label="Übung wählen">
+                            <option value="" disabled selected>Übung wählen</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <canvas id="exerciseChart" class="h-80 w-full"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <div id="profileModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/70 p-4">
+            <div class="w-full max-w-2xl overflow-y-auto rounded-3xl bg-zinc-950 p-6 shadow-2xl">
+                <div class="mb-6 flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-semibold">Profil bearbeiten</h2>
+                        <p class="text-sm text-white/60">Ändere hier Benutzername, E-Mail, Passwort oder Profilbild.</p>
+                    </div>
+                    <button id="closeProfileModal" type="button"
+                        class="rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/5">
+                        Schließen
+                    </button>
+                </div>
+
+                <form th:action="@{/profile}" method="post" enctype="multipart/form-data" class="space-y-5">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="block">
+                            <span class="text-sm text-white/70">Benutzername</span>
+                            <input name="username" type="text" th:value="${profileUsername}"
+                                class="mt-2 w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-blue-500" required />
+                        </label>
+                        <label class="block">
+                            <span class="text-sm text-white/70">E-Mail</span>
+                            <input name="email" type="email" th:value="${profileEmail}"
+                                class="mt-2 w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-blue-500" required />
+                        </label>
+                    </div>
+                    <label class="block">
+                        <span class="text-sm text-white/70">Profilbild-Datei</span>
+                        <input name="profilePictureFile" type="file" accept="image/*"
+                            class="mt-2 w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-blue-500" />
+                        <p class="mt-2 text-xs text-white/50">Alternativ kannst du eine Bilddatei hochladen oder eine Bild-URL verwenden.</p>
+                    </label>
+                    <label class="block">
+                        <span class="text-sm text-white/70">Profilbild-URL</span>
+                        <input name="profilePictureUrl" type="url" th:value="${profilePictureUrl}"
+                            class="mt-2 w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-blue-500"
+                            placeholder="https://example.com/avatar.jpg" />
+                    </label>
+                    <label class="block">
+                        <span class="text-sm text-white/70">Neues Passwort</span>
+                        <input name="newPassword" type="password"
+                            class="mt-2 w-full rounded-2xl border border-white/10 bg-black px-4 py-3 text-white outline-none focus:border-blue-500"
+                            placeholder="Leer lassen, um Passwort beizubehalten" />
+                    </label>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <button type="submit"
+                            class="rounded-2xl bg-blue-500 px-5 py-3 font-semibold text-black hover:bg-blue-400">
+                            Speichern
+                        </button>
+                        <button id="cancelProfileModal" type="button"
+                            class="rounded-2xl border border-white/10 px-5 py-3 font-semibold hover:bg-white/5">
+                            Abbrechen
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const volumeCtx = document.getElementById('volumeChart');
+        const exerciseCtx = document.getElementById('exerciseChart');
+        const exerciseSelector = document.getElementById('exerciseSelector');
+        const profileButton = document.getElementById('profileButton');
+        const profileModal = document.getElementById('profileModal');
+        const closeProfileModal = document.getElementById('closeProfileModal');
+        const cancelProfileModal = document.getElementById('cancelProfileModal');
+        let volumeChart;
+        let exerciseChart;
+
+        const chartConfig = (ctx, title, labels, data, borderColor) => ({
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: title,
+                    data,
+                    borderColor,
+                    backgroundColor: borderColor,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    fill: false,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#e5e7eb' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.08)' },
+                        ticks: { color: '#e5e7eb' },
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#e5e7eb' } }
+                }
+            }
+        });
+
+        function openProfileModal() {
+            profileModal.classList.remove('hidden');
+        }
+
+        function closeProfile() {
+            profileModal.classList.add('hidden');
+        }
+
+        profileButton.addEventListener('click', openProfileModal);
+        closeProfileModal.addEventListener('click', closeProfile);
+        cancelProfileModal.addEventListener('click', closeProfile);
+        profileModal.addEventListener('click', event => {
+            if (event.target === profileModal) {
+                closeProfile();
+            }
+        });
+
+        function renderVolumeChart() {
+            fetch('/api/chart/volume')
+                .then(res => res.json())
+                .then(data => {
+                    const labels = Array.from(data.labels);
+                    const values = Array.from(data.data);
+                    if (volumeChart) {
+                        volumeChart.data.labels = labels;
+                        volumeChart.data.datasets[0].data = values;
+                        volumeChart.update();
+                        return;
+                    }
+                    volumeChart = new Chart(volumeCtx, chartConfig(volumeCtx, 'Trainingsvolumen', labels, values, '#22c55e'));
+                });
+        }
+
+        function renderExerciseOptions() {
+            fetch('/api/chart/exercises')
+                .then(res => res.json())
+                .then(exercises => {
+                    exercises.forEach(exercise => {
+                        const option = document.createElement('option');
+                        option.value = exercise.id;
+                        option.textContent = exercise.name;
+                        exerciseSelector.appendChild(option);
+                    });
+
+                    if (exercises.length > 0) {
+                        const bankDruecken = exercises.find(exercise => exercise.name.toLowerCase().includes('bankdrücken'));
+                        const defaultExercise = bankDruecken || exercises[0];
+                        exerciseSelector.value = defaultExercise.id;
+                        renderExerciseChart(defaultExercise.id);
+                    }
+                });
+        }
+
+        function renderExerciseChart(exerciseId) {
+            if (!exerciseId) {
+                if (exerciseChart) {
+                    exerciseChart.destroy();
+                    exerciseChart = null;
+                }
+                return;
+            }
+            fetch(`/api/chart/exercise-max?exerciseId=${exerciseId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const labels = Array.from(data.labels);
+                    const values = Array.from(data.data);
+                    if (exerciseChart) {
+                        exerciseChart.data.labels = labels;
+                        exerciseChart.data.datasets[0].data = values;
+                        exerciseChart.update();
+                        return;
+                    }
+                    exerciseChart = new Chart(exerciseCtx, chartConfig(exerciseCtx, 'Max Gewicht', labels, values, '#38bdf8'));
+                });
+        }
+
+        exerciseSelector.addEventListener('change', event => {
+            renderExerciseChart(event.target.value);
+        });
+
+        renderVolumeChart();
+        renderExerciseOptions();
+    </script>
 </body>
 
 </html>

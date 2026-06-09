@@ -32,12 +32,20 @@ public class HistoryController {
     }
 
     @GetMapping("/history")
-    public String history(Authentication authentication, Model model) {
-        User user = userService.findByUsername(authentication.getName());
-        model.addAttribute("workouts", workoutService.getUserWorkouts(user));
-        model.addAttribute("restDays", restDayService.getUserRestDays(user));
-        model.addAttribute("today", LocalDate.now());
-        return "history";
+    public String history(Authentication authentication, Model model, RedirectAttributes redirectAttributes) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        try {
+            User user = userService.findByUsername(authentication.getName());
+            model.addAttribute("workouts", workoutService.getUserWorkouts(user));
+            model.addAttribute("restDays", restDayService.getUserRestDays(user));
+            model.addAttribute("today", LocalDate.now());
+            return "history";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("dashboardError", "Fehler beim Laden der Historie: " + ex.getMessage());
+            return "redirect:/dashboard";
+        }
     }
 
     @PostMapping("/rest-days")
@@ -45,9 +53,13 @@ public class HistoryController {
                                 @RequestParam(required = false) String note,
                                 Authentication authentication,
                                 RedirectAttributes redirectAttributes) {
-        User user = userService.findByUsername(authentication.getName());
-        restDayService.createOrUpdateRestDay(user, date, note);
-        redirectAttributes.addFlashAttribute("successMessage", "Rest Day wurde gespeichert.");
+        try {
+            User user = userService.findByUsername(authentication.getName());
+            restDayService.createOrUpdateRestDay(user, date, note);
+            redirectAttributes.addFlashAttribute("successMessage", "Rest Day wurde gespeichert.");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Rest Day konnte nicht gespeichert werden: " + ex.getMessage());
+        }
         return "redirect:/history";
     }
 

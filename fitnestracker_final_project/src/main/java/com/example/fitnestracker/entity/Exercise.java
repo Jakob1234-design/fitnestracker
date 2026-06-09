@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Entity
 @Getter
 @Setter
@@ -35,11 +37,10 @@ public class Exercise {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by_user_id")
+    private User createdBy;
 
     @ElementCollection
     @CollectionTable(name = "exercise_embeddings", joinColumns = @JoinColumn(name = "exercise_id"))
     @Column(name = "value")
-    private java.util.List<Double> embedding;
-
-    private User createdBy;
+    private List<Double> embedding;
 }

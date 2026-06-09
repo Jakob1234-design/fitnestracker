@@ -31,6 +31,9 @@ public class User {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
+    @Column(length = 500)
+    private String profilePictureUrl;
+
     private LocalDate lastWorkoutDate;
     private int currentStreak;
     private int longestStreak;

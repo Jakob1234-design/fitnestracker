@@ -35,44 +35,77 @@ public class WorkoutController {
     }
 
     @PostMapping("/workout/start")
-    public String startWorkout(Authentication authentication) {
-        User user = userService.findByUsername(authentication.getName());
-        Workout workout = workoutService.getOrCreateTodayWorkout(user);
-        return "redirect:/workout/" + workout.getId();
+    public String startWorkout(Authentication authentication, RedirectAttributes redirectAttributes) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        try {
+            User user = userService.findByUsername(authentication.getName());
+            Workout workout = workoutService.getOrCreateTodayWorkout(user);
+            return "redirect:/workout/" + workout.getId();
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("dashboardError", "Workout konnte nicht gestartet werden: " + ex.getMessage());
+            return "redirect:/dashboard";
+        }
     }
 
     @GetMapping("/workout/today")
-    public String workoutToday(Authentication authentication) {
-        User user = userService.findByUsername(authentication.getName());
-        Workout workout = workoutService.getOrCreateTodayWorkout(user);
-        return "redirect:/workout/" + workout.getId();
+    public String workoutToday(Authentication authentication, RedirectAttributes redirectAttributes) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        try {
+            User user = userService.findByUsername(authentication.getName());
+            Workout workout = workoutService.getOrCreateTodayWorkout(user);
+            return "redirect:/workout/" + workout.getId();
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("dashboardError", "Workout konnte nicht geladen werden: " + ex.getMessage());
+            return "redirect:/dashboard";
+        }
     }
 
     @GetMapping("/workout/open")
     public String openWorkoutByDate(@RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                     Authentication authentication,
                                     RedirectAttributes redirectAttributes) {
-        User user = userService.findByUsername(authentication.getName());
-        Workout workout = workoutService.getOrCreateWorkoutByDate(user, date);
-        redirectAttributes.addFlashAttribute("successMessage", "Workout vom " + date + " wurde geöffnet.");
-        return "redirect:/workout/" + workout.getId();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        try {
+            User user = userService.findByUsername(authentication.getName());
+            Workout workout = workoutService.getOrCreateWorkoutByDate(user, date);
+            redirectAttributes.addFlashAttribute("successMessage", "Workout vom " + date + " wurde geöffnet.");
+            return "redirect:/workout/" + workout.getId();
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("dashboardError", "Workout konnte nicht geöffnet werden: " + ex.getMessage());
+            return "redirect:/dashboard";
+        }
     }
 
     @GetMapping("/workout/{workoutId}")
     public String workoutSession(@PathVariable Long workoutId,
                                  Authentication authentication,
-                                 Model model) {
-        User user = userService.findByUsername(authentication.getName());
-        Workout workout = workoutService.getWorkoutOwnedByUser(workoutId, user);
+                                 Model model,
+                                 RedirectAttributes redirectAttributes) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        try {
+            User user = userService.findByUsername(authentication.getName());
+            Workout workout = workoutService.getWorkoutOwnedByUser(workoutId, user);
 
-        model.addAttribute("workout", workout);
-        model.addAttribute("availableExercises", exerciseService.getAvailableExercises(user));
-        model.addAttribute("userCustomExercises", exerciseService.getUserCustomExercises(user));
-        model.addAttribute("muscleGroupOptions", MuscleGroupCatalog.grouped().entrySet());
-        model.addAttribute("isPastWorkout", workout.getDate().isBefore(LocalDate.now()));
-        model.addAttribute("isFutureWorkout", workout.getDate().isAfter(LocalDate.now()));
-        model.addAttribute("workoutActivationMap", buildWorkoutActivationMap(workout));
-        return "workout-session";
+            model.addAttribute("workout", workout);
+            model.addAttribute("availableExercises", exerciseService.getAvailableExercises(user));
+            model.addAttribute("userCustomExercises", exerciseService.getUserCustomExercises(user));
+            model.addAttribute("muscleGroupOptions", MuscleGroupCatalog.grouped().entrySet());
+            model.addAttribute("isPastWorkout", workout.getDate().isBefore(LocalDate.now()));
+            model.addAttribute("isFutureWorkout", workout.getDate().isAfter(LocalDate.now()));
+            model.addAttribute("workoutActivationMap", buildWorkoutActivationMap(workout));
+            return "workout-session";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("dashboardError", "Fehler beim Laden des Workouts: " + ex.getMessage());
+            return "redirect:/dashboard";
+        }
     }
 
     private Map<String, Integer> buildWorkoutActivationMap(Workout workout) {

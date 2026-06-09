@@ -36,4 +36,30 @@ public class UserService {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("Benutzer wurde nicht gefunden."));
     }
+
+    public User updateProfile(User user,
+                              String newUsername,
+                              String newEmail,
+                              String profilePictureUrl,
+                              String newPassword) {
+        String normalizedUsername = newUsername.trim();
+        String normalizedEmail = newEmail.trim().toLowerCase();
+
+        if (!user.getUsername().equals(normalizedUsername) && userRepository.existsByUsername(normalizedUsername)) {
+            throw new IllegalArgumentException("Der Benutzername ist bereits vergeben.");
+        }
+        if (!user.getEmail().equals(normalizedEmail) && userRepository.existsByEmail(normalizedEmail)) {
+            throw new IllegalArgumentException("Die E-Mail ist bereits registriert.");
+        }
+
+        user.setUsername(normalizedUsername);
+        user.setEmail(normalizedEmail);
+        user.setProfilePictureUrl(profilePictureUrl == null || profilePictureUrl.isBlank() ? null : profilePictureUrl.trim());
+
+        if (newPassword != null && !newPassword.isBlank()) {
+            user.setPassword(passwordEncoder.encode(newPassword));
+        }
+
+        return userRepository.save(user);
+    }
 }

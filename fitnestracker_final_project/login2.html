@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | fitnestracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: '#7CFF6B',
+                        electric: '#3B82F6',
+                        danger: '#FF5D73'
+                    },
+                    boxShadow: {
+                        glow: '0 0 40px rgba(124,255,107,0.18)'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-black text-white bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),_transparent_35%),radial-gradient(circle_at_bottom,_rgba(124,255,107,0.12),_transparent_45%)]">
+<div class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl shadow-black/50 p-8">
+        <div class="mb-8 text-center">
+            <p class="text-sm uppercase tracking-[0.35em] text-white/50">APR Projekt</p>
+            <h1 class="mt-3 text-4xl font-black">fitnestracker</h1>
+            <p class="mt-2 text-white/60">Modernes Workout-Tracking im iOS-Fitness-Look.</p>
+        </div>
+
+        
+        
+        
+
+        <form action="/login" method="post" class="space-y-5"><input type="hidden" name="_csrf" value="DI4BOX61Ff45ARdXn75teljuYnhnQKCsOTjBC5bCQdgFo8pebrw5W0rRJpwUZyNm_pNZSGzcTxkEecOBAAzwOq6hcethwf9q"/>
+            <input type="hidden" name="_csrf" value="DI4BOX61Ff45ARdXn75teljuYnhnQKCsOTjBC5bCQdgFo8pebrw5W0rRJpwUZyNm_pNZSGzcTxkEecOBAAzwOq6hcethwf9q">
+            <div>
+                <label for="username" class="mb-2 block text-sm text-white/70">Benutzername</label>
+                <input id="username" name="username" type="text" placeholder="deinname"
+                       class="w-full rounded-2xl border border-white/10 bg-zinc-900/80 px-4 py-3 outline-none transition focus:border-electric focus:ring-2 focus:ring-electric/40">
+            </div>
+            <div>
+                <label for="password" class="mb-2 block text-sm text-white/70">Passwort</label>
+                <input id="password" name="password" type="password" placeholder="••••••••"
+                       class="w-full rounded-2xl border border-white/10 bg-zinc-900/80 px-4 py-3 outline-none transition focus:border-neon focus:ring-2 focus:ring-neon/40">
+            </div>
+            <button type="submit"
+                    class="w-full rounded-2xl bg-gradient-to-r from-neon to-electric px-4 py-3 font-bold text-black shadow-glow transition hover:scale-[1.01]">
+                Einloggen
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-white/60">
+            Noch kein Account?
+            <a href="/register" class="font-semibold text-neon hover:text-white">Jetzt registrieren</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>
